@@ -13,6 +13,14 @@
   --color-line: #e6e8ec;
   --color-surface: #ffffff;
   --color-canvas: #f6f7f9;
+  --color-subtle: #f1f3f5;
+  --color-brand-weak: #fff1ec;
+  --color-success: #16a34a;
+  --color-success-weak: #e7f6ec;
+  --color-warning: #b45309;
+  --color-warning-weak: #fff4db;
+  --color-danger: #dc2626;
+  --color-danger-weak: #fdecec;
 }
 
 body {

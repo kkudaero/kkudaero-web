@@ -12,10 +12,10 @@ export default function HomePage() {
           <li key={feature.path}>
             <Link
               href={feature.path}
-              className="flex h-full flex-col gap-1 rounded-lg border border-neutral-200 p-4 hover:border-neutral-400"
+              className="flex h-full flex-col gap-1 rounded-[14px] border border-line bg-surface p-[18px] hover:border-brand lg:rounded-2xl lg:p-6"
             >
-              <span className="font-semibold">{feature.title}</span>
-              <span className="text-sm text-neutral-600">{feature.description}</span>
+              <span className="font-bold">{feature.title}</span>
+              <span className="text-sm text-content-secondary">{feature.description}</span>
             </Link>
           </li>
         ))}

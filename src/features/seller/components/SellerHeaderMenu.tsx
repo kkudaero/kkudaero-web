@@ -17,7 +17,7 @@ export async function SellerHeaderMenu() {
 
   if (result.status === 'failed') {
     return (
-      <p role="alert" className="text-sm text-red-700">
+      <p role="alert" className="text-[13px] text-danger">
         로그인 정보를 불러오지 못했어요.
       </p>
     );
@@ -25,16 +25,16 @@ export async function SellerHeaderMenu() {
 
   if (result.status === 'loggedOut') {
     return (
-      <Link href={LOGIN_PATH} className="text-sm font-semibold hover:underline">
+      <Link href={LOGIN_PATH} className="text-sm font-bold text-brand">
         로그인
       </Link>
     );
   }
 
   return (
-    <form action={logoutSeller} className="flex min-w-0 items-center gap-3 text-sm">
-      <span className="truncate text-neutral-600">{result.seller.email}</span>
-      <button type="submit" className="shrink-0 font-semibold hover:underline">
+    <form action={logoutSeller} className="flex min-w-0 flex-col items-start gap-1 text-[13px]">
+      <span className="max-w-full truncate text-content-secondary">{result.seller.email}</span>
+      <button type="submit" className="font-bold text-content-primary">
         로그아웃
       </button>
     </form>
