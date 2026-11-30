@@ -1,4 +1,32 @@
 export interface paths {
+    "/api/v1/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 주문 상세 조회
+         * @description 내 주문이 아니면 404를 돌려줍니다.
+         */
+        get: operations["getOrder"];
+        /**
+         * 주문 수정
+         * @description 상태를 뺀 주문 내용을 요청 값으로 모두 바꿉니다. 비운 선택값은 지워집니다.
+         */
+        put: operations["updateOrder"];
+        post?: never;
+        /**
+         * 주문 삭제
+         * @description 주문과 함께 저장한 개인정보를 지웁니다. 되돌릴 수 없습니다.
+         */
+        delete: operations["deleteOrder"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sellers": {
         parameters: {
             query?: never;
@@ -13,6 +41,26 @@ export interface paths {
          * @description 이메일과 비밀번호로 가입합니다. 이미 가입한 이메일이면 409를 돌려줍니다.
          */
         post: operations["createSeller"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/me/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 탈퇴
+         * @description 비밀번호를 확인한 뒤 계정과 주문, 알림, 체크리스트 기록을 모두 지웁니다. 되돌릴 수 없고, 이미 받은 토큰은 더 쓸 수 없습니다. 비밀번호가 틀리면 403을 돌려줍니다.
+         */
+        post: operations["deleteSeller"];
         delete?: never;
         options?: never;
         head?: never;
@@ -39,6 +87,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 내 주문 목록 조회
+         * @description 내 주문을 최근에 등록한 순서로 돌려줍니다. 개인통관고유부호는 가려서 줍니다.
+         */
+        get: operations["getOrders"];
+        put?: never;
+        /**
+         * 주문 등록
+         * @description 주문을 등록합니다. 상태는 주문 접수(RECEIVED)로 시작합니다.
+         */
+        post: operations["createOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/duty-estimates": {
         parameters: {
             query?: never;
@@ -57,6 +129,66 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 주문 상태 변경
+         * @description 순서와 상관없이 어느 상태로든 바꿀 수 있습니다.
+         */
+        patch: operations["updateOrderStatus"];
+        trace?: never;
+    };
+    "/api/v1/notifications/{notificationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 알림 읽음 표시
+         * @description 알림을 읽음으로 표시하거나 되돌립니다. 내 알림이 아니면 404를 돌려줍니다.
+         */
+        patch: operations["updateNotificationRead"];
+        trace?: never;
+    };
+    "/api/v1/checklist-steps/{step}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 체크리스트 단계 완료 표시
+         * @description 단계를 완료로 표시하거나 되돌립니다. 순서와 상관없이 표시할 수 있고, 같은 요청을 다시 보내도 결과가 같습니다.
+         */
+        patch: operations["updateChecklistStep"];
         trace?: never;
     };
     "/api/v1/sellers/me": {
@@ -79,10 +211,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{orderId}/customs-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 주문의 통관 진행 조회
+         * @description 주문의 국제 운송장번호로 관세청 화물통관 진행정보를 조회합니다. 운송장번호가 없으면 409, 관세청에 아직 정보가 없으면 404, 조회에 실패하면 503을 돌려줍니다. 결과는 잠시 캐시되며 조회한 시각을 함께 줍니다.
+         */
+        get: operations["getCustomsStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 내 알림 목록 조회
+         * @description 내 알림을 최근 순으로 돌려주고 읽지 않은 알림 수를 함께 줍니다.
+         */
+        get: operations["getNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checklist-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 시작 체크리스트 조회
+         * @description 시작 준비 단계를 순서대로 돌려주고 내가 완료한 단계를 표시합니다.
+         */
+        get: operations["getChecklistSteps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        OrderRequest: {
+            /** @description 상품명 */
+            productName: string;
+            /**
+             * @description 구매처
+             * @example 메루카리
+             */
+            purchaseSource: string;
+            /**
+             * Format: date
+             * @description 구매일
+             * @example 2026-11-28
+             */
+            purchaseDate: string;
+            /** @description 물품 금액(엔) */
+            itemPriceJpy: number;
+            /** @description 일본 내 운임(엔) */
+            localShippingFeeJpy: number;
+            /** @description 수취인 이름. 암호화해서 저장합니다. */
+            recipientName?: string | null;
+            /** @description 개인통관고유부호. P와 숫자 12자리. 암호화해서 저장합니다. */
+            personalCustomsCode?: string | null;
+            /** @description 일본 내 송장번호 */
+            localTrackingNumber?: string | null;
+            /** @description 국제 운송장번호 */
+            internationalTrackingNumber?: string | null;
+            /** @description 메모 */
+            memo?: string | null;
+        };
+        /** @description 공통 응답 */
+        ApiResponseOrderResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["OrderResponse"];
+        };
+        OrderResponse: {
+            /**
+             * Format: int64
+             * @description 주문 ID
+             */
+            id?: number;
+            /** @description 상품명 */
+            productName?: string;
+            /** @description 구매처 */
+            purchaseSource?: string;
+            /**
+             * Format: date
+             * @description 구매일
+             */
+            purchaseDate?: string;
+            /** @description 물품 금액(엔) */
+            itemPriceJpy?: number;
+            /** @description 일본 내 운임(엔) */
+            localShippingFeeJpy?: number;
+            /** @description 수취인 이름 */
+            recipientName?: string | null;
+            /** @description 개인통관고유부호 */
+            personalCustomsCode?: string | null;
+            /** @description 일본 내 송장번호 */
+            localTrackingNumber?: string | null;
+            /** @description 국제 운송장번호 */
+            internationalTrackingNumber?: string | null;
+            /**
+             * @description 진행 상태
+             * @enum {string}
+             */
+            status?: "RECEIVED" | "PURCHASED" | "WAREHOUSE_ARRIVED" | "IN_INTERNATIONAL_TRANSIT" | "IN_CUSTOMS" | "CUSTOMS_HELD" | "IN_DOMESTIC_TRANSIT" | "DELIVERED" | "CANCELED";
+            /** @description 메모 */
+            memo?: string | null;
+            /** @description 자동 조회로 마지막에 확인한 통관 상태. 관세청이 준 값 그대로입니다. */
+            customsStatus?: string | null;
+            /**
+             * Format: date-time
+             * @description 통관 상태를 마지막으로 확인한 시각(UTC)
+             */
+            customsCheckedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description 등록 시각(UTC)
+             */
+            createdAt?: string;
+            /**
+             * Format: date-time
+             * @description 마지막 수정 시각(UTC)
+             */
+            updatedAt?: string;
+        };
         SignUpRequest: {
             /**
              * Format: email
@@ -115,6 +397,19 @@ export interface components {
              * @description 가입 시각(UTC)
              */
             createdAt?: string;
+        };
+        WithdrawalRequest: {
+            /** @description 본인 확인용 현재 비밀번호 */
+            password: string;
+        };
+        /** @description 공통 응답 */
+        ApiResponseVoid: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: unknown;
         };
         LoginRequest: {
             /**
@@ -250,6 +545,242 @@ export interface components {
              */
             exchangeRateFetchedAt?: string | null;
         };
+        OrderStatusRequest: {
+            /**
+             * @description 바꿀 상태
+             * @enum {string}
+             */
+            status: "RECEIVED" | "PURCHASED" | "WAREHOUSE_ARRIVED" | "IN_INTERNATIONAL_TRANSIT" | "IN_CUSTOMS" | "CUSTOMS_HELD" | "IN_DOMESTIC_TRANSIT" | "DELIVERED" | "CANCELED";
+        };
+        NotificationReadRequest: {
+            /** @description 읽었으면 true, 읽지 않음으로 되돌리면 false */
+            isRead: boolean;
+        };
+        /** @description 공통 응답 */
+        ApiResponseNotificationResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["NotificationResponse"];
+        };
+        NotificationResponse: {
+            /**
+             * Format: int64
+             * @description 알림 ID
+             */
+            id?: number;
+            /**
+             * @description 알림 종류
+             * @enum {string}
+             */
+            type?: "CUSTOMS_STATUS_CHANGED";
+            /**
+             * Format: int64
+             * @description 관련 주문 ID
+             */
+            orderId?: number | null;
+            /** @description 알림 문구 */
+            message?: string;
+            /** @description 읽었는지 */
+            isRead?: boolean;
+            /**
+             * Format: date-time
+             * @description 읽은 시각(UTC)
+             */
+            readAt?: string | null;
+            /**
+             * Format: date-time
+             * @description 알림이 만들어진 시각(UTC)
+             */
+            createdAt?: string;
+        };
+        ChecklistStepRequest: {
+            /** @description 완료했으면 true, 되돌리면 false */
+            isCompleted: boolean;
+        };
+        /** @description 공통 응답 */
+        ApiResponseChecklistStepResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["ChecklistStepResponse"];
+        };
+        ChecklistStepResponse: {
+            /**
+             * @description 단계
+             * @enum {string}
+             */
+            step?: "BUSINESS_REGISTRATION" | "MAIL_ORDER_REPORT" | "CUSTOMS_ECOMMERCE_CODE" | "SMARTSTORE_OVERSEAS_PERMISSION" | "FORWARDING_AGENT";
+            /**
+             * Format: int32
+             * @description 단계 순서. 1부터 시작합니다.
+             */
+            order?: number;
+            /**
+             * @description 단계 이름
+             * @example 사업자등록
+             */
+            title?: string;
+            /** @description 완료했는지 */
+            isCompleted?: boolean;
+            /**
+             * Format: date-time
+             * @description 완료로 표시한 시각(UTC). 완료하지 않았으면 null
+             */
+            completedAt?: string | null;
+        };
+        /** @description 공통 응답 */
+        ApiResponseOrderListResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["OrderListResponse"];
+        };
+        OrderListResponse: {
+            /** @description 주문 목록. 최근에 등록한 주문이 먼저 옵니다. */
+            orders?: components["schemas"]["OrderSummaryResponse"][];
+            /**
+             * Format: int32
+             * @description 현재 페이지 번호. 0부터 시작합니다.
+             */
+            page?: number;
+            /** @description 다음 페이지가 있는지 */
+            hasNext?: boolean;
+        };
+        OrderSummaryResponse: {
+            /**
+             * Format: int64
+             * @description 주문 ID
+             */
+            id?: number;
+            /** @description 상품명 */
+            productName?: string;
+            /** @description 구매처 */
+            purchaseSource?: string;
+            /**
+             * Format: date
+             * @description 구매일
+             */
+            purchaseDate?: string;
+            /** @description 물품 금액(엔) */
+            itemPriceJpy?: number;
+            /** @description 수취인 이름 */
+            recipientName?: string | null;
+            /** @description 가린 개인통관고유부호. 전체 값은 상세 조회에서 줍니다. */
+            maskedPersonalCustomsCode?: string | null;
+            /** @description 국제 운송장번호 */
+            internationalTrackingNumber?: string | null;
+            /**
+             * @description 진행 상태
+             * @enum {string}
+             */
+            status?: "RECEIVED" | "PURCHASED" | "WAREHOUSE_ARRIVED" | "IN_INTERNATIONAL_TRANSIT" | "IN_CUSTOMS" | "CUSTOMS_HELD" | "IN_DOMESTIC_TRANSIT" | "DELIVERED" | "CANCELED";
+            /** @description 자동 조회로 마지막에 확인한 통관 상태. 관세청이 준 값 그대로입니다. */
+            customsStatus?: string | null;
+            /**
+             * Format: date-time
+             * @description 마지막 수정 시각(UTC)
+             */
+            updatedAt?: string;
+        };
+        /** @description 공통 응답 */
+        ApiResponseCustomsStatusResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["CustomsStatusResponse"];
+        };
+        CustomsEventResponse: {
+            /**
+             * @description 처리 구분
+             * @example 반출신고
+             */
+            type?: string;
+            /**
+             * Format: date-time
+             * @description 처리 시각(UTC)
+             */
+            processedAt?: string | null;
+            /** @description 장치장 이름 */
+            location?: string;
+            /** @description 처리 내용 */
+            detail?: string;
+        };
+        CustomsStatusResponse: {
+            /**
+             * Format: int64
+             * @description 주문 ID
+             */
+            orderId?: number;
+            /** @description 조회에 쓴 국제 운송장번호 */
+            internationalTrackingNumber?: string;
+            /** @description 관세청 화물관리번호 */
+            cargoManagementNumber?: string;
+            /**
+             * @description 통관 진행 상태. 관세청이 준 값 그대로입니다.
+             * @example 통관목록심사완료
+             */
+            clearanceStatus?: string;
+            /**
+             * @description 화물 진행 상태. 관세청이 준 값 그대로입니다.
+             * @example 반출완료
+             */
+            progressStatus?: string;
+            /**
+             * Format: date-time
+             * @description 마지막 처리 시각(UTC)
+             */
+            processedAt?: string | null;
+            /** @description 단계별 이력 */
+            events?: components["schemas"]["CustomsEventResponse"][];
+            /**
+             * Format: date-time
+             * @description 관세청에서 조회한 시각(UTC). 캐시된 결과면 과거 시각입니다.
+             */
+            fetchedAt?: string;
+        };
+        /** @description 공통 응답 */
+        ApiResponseNotificationListResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["NotificationListResponse"];
+        };
+        NotificationListResponse: {
+            /** @description 알림 목록. 최근 알림이 먼저 옵니다. */
+            notifications?: components["schemas"]["NotificationResponse"][];
+            /**
+             * Format: int64
+             * @description 읽지 않은 알림 수
+             */
+            unreadCount?: number;
+            /**
+             * Format: int32
+             * @description 현재 페이지 번호. 0부터 시작합니다.
+             */
+            page?: number;
+            /** @description 다음 페이지가 있는지 */
+            hasNext?: boolean;
+        };
+        /** @description 공통 응답 */
+        ApiResponseListChecklistStepResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["ChecklistStepResponse"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -259,6 +790,76 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+        };
+    };
+    updateOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+        };
+    };
+    deleteOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     createSeller: {
         parameters: {
             query?: never;
@@ -279,6 +880,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseSellerResponse"];
+                };
+            };
+        };
+    };
+    deleteSeller: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -307,6 +932,57 @@ export interface operations {
             };
         };
     };
+    getOrders: {
+        parameters: {
+            query?: {
+                /** @description 이 상태의 주문만 조회합니다. 비우면 전체를 조회합니다. */
+                status?: "RECEIVED" | "PURCHASED" | "WAREHOUSE_ARRIVED" | "IN_INTERNATIONAL_TRANSIT" | "IN_CUSTOMS" | "CUSTOMS_HELD" | "IN_DOMESTIC_TRANSIT" | "DELIVERED" | "CANCELED";
+                /** @description 페이지 번호. 0부터 시작합니다. */
+                page?: number;
+                /** @description 한 페이지의 주문 수. 최대 100 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseOrderListResponse"];
+                };
+            };
+        };
+    };
+    createOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+        };
+    };
     calculateDutyEstimate: {
         parameters: {
             query?: never;
@@ -331,6 +1007,84 @@ export interface operations {
             };
         };
     };
+    updateOrderStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+        };
+    };
+    updateNotificationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationReadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseNotificationResponse"];
+                };
+            };
+        };
+    };
+    updateChecklistStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step: "BUSINESS_REGISTRATION" | "MAIL_ORDER_REPORT" | "CUSTOMS_ECOMMERCE_CODE" | "SMARTSTORE_OVERSEAS_PERMISSION" | "FORWARDING_AGENT";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistStepRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseChecklistStepResponse"];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -347,6 +1101,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseSellerResponse"];
+                };
+            };
+        };
+    };
+    getCustomsStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCustomsStatusResponse"];
+                };
+            };
+        };
+    };
+    getNotifications: {
+        parameters: {
+            query?: {
+                /** @description 페이지 번호. 0부터 시작합니다. */
+                page?: number;
+                /** @description 한 페이지의 알림 수. 최대 100 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseNotificationListResponse"];
+                };
+            };
+        };
+    };
+    getChecklistSteps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListChecklistStepResponse"];
                 };
             };
         };
