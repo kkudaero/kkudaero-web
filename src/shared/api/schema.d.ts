@@ -251,6 +251,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 매뉴얼 목록 조회
+         * @description 상황별 매뉴얼의 이름과 한 줄 설명을 돌려줍니다.
+         */
+        get: operations["getManuals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manuals/{situation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 매뉴얼 상세 조회
+         * @description 상황에 맞는 대응 순서와 고객 안내 문구를 돌려줍니다. isReviewed가 false면 검수 전 초안입니다.
+         */
+        get: operations["getManual"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/checklist-steps": {
         parameters: {
             query?: never;
@@ -773,6 +813,80 @@ export interface components {
             hasNext?: boolean;
         };
         /** @description 공통 응답 */
+        ApiResponseListManualSummaryResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["ManualSummaryResponse"][];
+        };
+        ManualSummaryResponse: {
+            /**
+             * @description 상황
+             * @enum {string}
+             */
+            situation?: "CUSTOMS_HOLD" | "CUSTOMS_CODE_ERROR" | "CUSTOMS_CODE_EXPIRED" | "OVERSEAS_OUT_OF_STOCK" | "DELIVERY_DELAY" | "DELIVERY_DAMAGE";
+            /**
+             * @description 상황 이름
+             * @example 통관 보류
+             */
+            title?: string;
+            /** @description 한 줄 설명 */
+            summary?: string;
+            /** @description 검수를 마친 내용인지. false면 초안이라고 표시해야 합니다. */
+            isReviewed?: boolean;
+        };
+        /** @description 공통 응답 */
+        ApiResponseManualResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["ManualResponse"];
+        };
+        CustomerNoticeResponse: {
+            /**
+             * @description 문구를 쓰는 때
+             * @example 보류를 처음 알릴 때
+             */
+            title?: string;
+            /** @description 고객에게 보낼 문구. {상품명}처럼 중괄호로 묶인 부분은 셀러가 바꿔 씁니다. */
+            body?: string;
+        };
+        ManualResponse: {
+            /**
+             * @description 상황
+             * @enum {string}
+             */
+            situation?: "CUSTOMS_HOLD" | "CUSTOMS_CODE_ERROR" | "CUSTOMS_CODE_EXPIRED" | "OVERSEAS_OUT_OF_STOCK" | "DELIVERY_DELAY" | "DELIVERY_DAMAGE";
+            /**
+             * @description 상황 이름
+             * @example 통관 보류
+             */
+            title?: string;
+            /** @description 한 줄 설명 */
+            summary?: string;
+            /** @description 셀러가 할 일. 순서대로 따릅니다. */
+            steps?: string[];
+            /** @description 고객 안내 문구 */
+            customerNotices?: components["schemas"]["CustomerNoticeResponse"][];
+            /** @description 참고한 공식 자료. 없으면 빈 배열 */
+            sources?: components["schemas"]["ManualSourceResponse"][];
+            /** @description 검수를 마친 내용인지. false면 초안이라고 표시해야 합니다. */
+            isReviewed?: boolean;
+        };
+        ManualSourceResponse: {
+            /**
+             * @description 자료 이름
+             * @example 관세청 UNIPASS
+             */
+            name?: string;
+            /** @description 자료 주소 */
+            url?: string;
+        };
+        /** @description 공통 응답 */
         ApiResponseListChecklistStepResponse: {
             /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
             code?: string;
@@ -1148,6 +1262,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseNotificationListResponse"];
+                };
+            };
+        };
+    };
+    getManuals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListManualSummaryResponse"];
+                };
+            };
+        };
+    };
+    getManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                situation: "CUSTOMS_HOLD" | "CUSTOMS_CODE_ERROR" | "CUSTOMS_CODE_EXPIRED" | "OVERSEAS_OUT_OF_STOCK" | "DELIVERY_DELAY" | "DELIVERY_DAMAGE";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseManualResponse"];
                 };
             };
         };
