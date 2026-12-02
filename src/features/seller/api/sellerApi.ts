@@ -10,6 +10,8 @@ import {
 type SignUpRequest = components['schemas']['SignUpRequest'];
 type LoginRequest = components['schemas']['LoginRequest'];
 
+const ORDER_PAGE_SIZE = 100;
+
 export async function createSeller(request: SignUpRequest) {
   const serverApiClient = await createServerApiClient();
   const { data, error, response } = await serverApiClient.POST('/api/v1/sellers', {
@@ -50,6 +52,30 @@ export async function postSellerLogout(refreshToken: string) {
 export async function fetchSellerMe() {
   const serverApiClient = await createServerApiClient();
   const { data, error, response } = await serverApiClient.GET('/api/v1/sellers/me');
+
+  if (!data) {
+    throw toApiError(response.status, error);
+  }
+
+  return data.data;
+}
+
+export async function postSellerWithdrawal(password: string) {
+  const serverApiClient = await createServerApiClient();
+  const { data, error, response } = await serverApiClient.POST('/api/v1/sellers/me/withdrawal', {
+    body: { password },
+  });
+
+  if (!data) {
+    throw toApiError(response.status, error);
+  }
+}
+
+export async function fetchSellerOrders() {
+  const serverApiClient = await createServerApiClient();
+  const { data, error, response } = await serverApiClient.GET('/api/v1/orders', {
+    params: { query: { size: ORDER_PAGE_SIZE } },
+  });
 
   if (!data) {
     throw toApiError(response.status, error);
