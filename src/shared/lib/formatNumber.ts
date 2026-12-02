@@ -14,6 +14,10 @@ export function formatKRW(amount: number) {
   return `${integerFormatter.format(amount)}원`;
 }
 
+export function formatJPY(amount: number) {
+  return `¥${integerFormatter.format(amount)}`;
+}
+
 export function formatUSD(amount: number) {
   return `$${usdFormatter.format(amount)}`;
 }
