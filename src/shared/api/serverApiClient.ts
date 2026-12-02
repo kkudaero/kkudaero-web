@@ -32,6 +32,12 @@ export async function createServerApiClient() {
   return serverApiClient;
 }
 
+export async function createAnonymousServerApiClient() {
+  await connection();
+
+  return createClient<paths>({ baseUrl: getApiBaseURL() });
+}
+
 export function toBearerToken(accessToken: string) {
   return `Bearer ${accessToken}`;
 }

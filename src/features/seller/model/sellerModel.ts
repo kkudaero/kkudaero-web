@@ -1,7 +1,6 @@
 import type { components } from '@/shared/api/schema';
 
 type SellerResponse = components['schemas']['SellerResponse'];
-type TokenResponse = components['schemas']['TokenResponse'];
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 64;
@@ -12,16 +11,12 @@ const DEFAULT_ERROR_MESSAGE = '요청을 처리하지 못했어요. 잠시 후 �
 const ERROR_MESSAGES: Record<string, string> = {
   SELLER_EMAIL_DUPLICATED: '이미 가입한 이메일이에요.',
   SELLER_LOGIN_FAILED: '이메일 또는 비밀번호가 올바르지 않아요.',
+  SELLER_LOGIN_LOCKED: '로그인에 여러 번 실패했어요. 잠시 뒤 다시 시도해 주세요.',
   INVALID_REQUEST: '입력한 내용을 다시 확인해 주세요.',
 };
 
 export type SellerModel = {
   email: string;
-};
-
-export type SellerSessionModel = {
-  accessToken: string;
-  expiresAt: Date;
 };
 
 export type SellerFormStateModel = {
@@ -40,17 +35,6 @@ export function toSellerModel(response: SellerResponse | undefined): SellerModel
   }
 
   return { email: response.email };
-}
-
-export function toSellerSessionModel(response: TokenResponse | undefined): SellerSessionModel {
-  if (!response?.accessToken || !response.expiresAt) {
-    throw new Error('로그인 응답에 토큰 또는 만료 시각이 없습니다.');
-  }
-
-  return {
-    accessToken: response.accessToken,
-    expiresAt: new Date(response.expiresAt),
-  };
 }
 
 export function toSellerFormStateModel(
