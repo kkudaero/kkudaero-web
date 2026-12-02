@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { NAVIGATION_ITEMS, SERVICE_NAME } from '@/shared/lib/features';
@@ -18,8 +18,11 @@ const LOGO_SIZE = 32;
 const LOGO_MARK_ICON_SIZE = 18;
 
 export function AppShell({ account, children }: AppShellProps) {
-  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  function closeMenu() {
+    setIsMenuOpen(false);
+  }
 
   return (
     <div className="flex flex-1 flex-col bg-canvas lg:flex-row">
@@ -54,18 +57,9 @@ export function AppShell({ account, children }: AppShellProps) {
           <Image src="/images/logo.svg" alt="" width={LOGO_SIZE} height={LOGO_SIZE} />
           <span className="text-xl font-bold">{SERVICE_NAME}</span>
         </Link>
-        <nav className="flex flex-col gap-1">
-          {NAVIGATION_ITEMS.map((item) => (
-            <NavigationLink
-              key={item.path}
-              path={item.path}
-              title={item.title}
-              iconPath={item.iconPath}
-              isActive={pathname === item.path}
-              onNavigate={() => setIsMenuOpen(false)}
-            />
-          ))}
-        </nav>
+        <Suspense fallback={<Navigation pathname={null} onNavigate={closeMenu} />}>
+          <CurrentNavigation onNavigate={closeMenu} />
+        </Suspense>
         <div className="hidden flex-1 lg:block" />
         <div className="mt-3 border-t border-line px-3 pt-4 lg:mt-0">{account}</div>
       </aside>
@@ -73,6 +67,35 @@ export function AppShell({ account, children }: AppShellProps) {
         {children}
       </main>
     </div>
+  );
+}
+
+type CurrentNavigationProps = {
+  onNavigate: () => void;
+};
+
+function CurrentNavigation({ onNavigate }: CurrentNavigationProps) {
+  return <Navigation pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+type NavigationProps = CurrentNavigationProps & {
+  pathname: string | null;
+};
+
+function Navigation({ pathname, onNavigate }: NavigationProps) {
+  return (
+    <nav className="flex flex-col gap-1">
+      {NAVIGATION_ITEMS.map((item) => (
+        <NavigationLink
+          key={item.path}
+          path={item.path}
+          title={item.title}
+          iconPath={item.iconPath}
+          isActive={pathname !== null && isCurrentPath(pathname, item.path)}
+          onNavigate={onNavigate}
+        />
+      ))}
+    </nav>
   );
 }
 
@@ -102,4 +125,8 @@ function NavigationLink({ path, title, iconPath, isActive, onNavigate }: Navigat
       {title}
     </Link>
   );
+}
+
+function isCurrentPath(pathname: string, path: string) {
+  return pathname === path || (path !== HOME_PATH && pathname.startsWith(`${path}/`));
 }
