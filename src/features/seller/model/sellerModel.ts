@@ -1,7 +1,7 @@
 import type { components } from '@/shared/api/schema';
 
 type SellerResponse = components['schemas']['SellerResponse'];
-type LoginResponse = components['schemas']['LoginResponse'];
+type TokenResponse = components['schemas']['TokenResponse'];
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 64;
@@ -42,7 +42,7 @@ export function toSellerModel(response: SellerResponse | undefined): SellerModel
   return { email: response.email };
 }
 
-export function toSellerSessionModel(response: LoginResponse | undefined): SellerSessionModel {
+export function toSellerSessionModel(response: TokenResponse | undefined): SellerSessionModel {
   if (!response?.accessToken || !response.expiresAt) {
     throw new Error('로그인 응답에 토큰 또는 만료 시각이 없습니다.');
   }
