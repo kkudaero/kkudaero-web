@@ -47,6 +47,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sellers/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 토큰 재발급
+         * @description 리프레시 토큰으로 새 액세스 토큰과 새 리프레시 토큰을 받습니다. 쓴 리프레시 토큰은 다시 쓸 수 없고, 이미 쓴 토큰을 다시 보내면 그 셀러의 리프레시 토큰이 모두 무효가 됩니다. 토큰이 없거나 만료됐으면 401을 돌려줍니다. Authorization 헤더 없이 보냅니다.
+         */
+        post: operations["updateTokens"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sellers/me/withdrawal": {
         parameters: {
             query?: never;
@@ -67,6 +87,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sellers/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 로그아웃
+         * @description 리프레시 토큰을 무효로 만듭니다. 이미 무효인 토큰을 보내도 성공합니다. 이미 받은 액세스 토큰은 만료될 때까지 쓸 수 있으니 클라이언트에서 지웁니다. Authorization 헤더 없이 보냅니다.
+         */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sellers/login": {
         parameters: {
             query?: never;
@@ -78,7 +118,7 @@ export interface paths {
         put?: never;
         /**
          * 로그인
-         * @description 이메일과 비밀번호가 맞으면 액세스 토큰과 만료 시각을 돌려줍니다.
+         * @description 이메일과 비밀번호가 맞으면 액세스 토큰과 리프레시 토큰을 돌려줍니다.
          */
         post: operations["login"];
         delete?: never;
@@ -438,6 +478,35 @@ export interface components {
              */
             createdAt?: string;
         };
+        RefreshTokenRequest: {
+            /** @description 로그인이나 재발급 때 받은 리프레시 토큰 */
+            refreshToken: string;
+        };
+        /** @description 공통 응답 */
+        ApiResponseTokenResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["TokenResponse"];
+        };
+        TokenResponse: {
+            /** @description Authorization 헤더에 Bearer로 넣을 토큰 */
+            accessToken?: string;
+            /**
+             * Format: date-time
+             * @description 액세스 토큰 만료 시각(UTC)
+             */
+            expiresAt?: string;
+            /** @description 액세스 토큰을 다시 받을 때 쓰는 토큰. 한 번 쓰면 새 값으로 바뀝니다. */
+            refreshToken?: string;
+            /**
+             * Format: date-time
+             * @description 리프레시 토큰 만료 시각(UTC)
+             */
+            refreshTokenExpiresAt?: string;
+        };
         WithdrawalRequest: {
             /** @description 본인 확인용 현재 비밀번호 */
             password: string;
@@ -459,24 +528,6 @@ export interface components {
             email: string;
             /** @description 비밀번호 */
             password: string;
-        };
-        /** @description 공통 응답 */
-        ApiResponseLoginResponse: {
-            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
-            code?: string;
-            /** @description 결과 설명 */
-            message?: string;
-            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
-            data?: components["schemas"]["LoginResponse"];
-        };
-        LoginResponse: {
-            /** @description Authorization 헤더에 Bearer로 넣을 토큰 */
-            accessToken?: string;
-            /**
-             * Format: date-time
-             * @description 토큰 만료 시각(UTC)
-             */
-            expiresAt?: string;
         };
         DutyEstimateRequest: {
             /**
@@ -998,6 +1049,30 @@ export interface operations {
             };
         };
     };
+    updateTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseTokenResponse"];
+                };
+            };
+        };
+    };
     deleteSeller: {
         parameters: {
             query?: never;
@@ -1008,6 +1083,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WithdrawalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenRequest"];
             };
         };
         responses: {
@@ -1041,7 +1140,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponseLoginResponse"];
+                    "application/json": components["schemas"]["ApiResponseTokenResponse"];
                 };
             };
         };
