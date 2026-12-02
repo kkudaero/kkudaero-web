@@ -2,7 +2,10 @@ import 'server-only';
 
 import { toApiError } from '@/shared/api/apiError';
 import type { components } from '@/shared/api/schema';
-import { createServerApiClient } from '@/shared/api/serverApiClient';
+import {
+  createAnonymousServerApiClient,
+  createServerApiClient,
+} from '@/shared/api/serverApiClient';
 
 type SignUpRequest = components['schemas']['SignUpRequest'];
 type LoginRequest = components['schemas']['LoginRequest'];
@@ -31,6 +34,17 @@ export async function postSellerLogin(request: LoginRequest) {
   }
 
   return data.data;
+}
+
+export async function postSellerLogout(refreshToken: string) {
+  const serverApiClient = await createAnonymousServerApiClient();
+  const { data, error, response } = await serverApiClient.POST('/api/v1/sellers/logout', {
+    body: { refreshToken },
+  });
+
+  if (!data) {
+    throw toApiError(response.status, error);
+  }
 }
 
 export async function fetchSellerMe() {

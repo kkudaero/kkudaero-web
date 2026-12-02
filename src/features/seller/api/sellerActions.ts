@@ -3,12 +3,13 @@
 import { redirect } from 'next/navigation';
 
 import { ApiError } from '@/shared/api/apiError';
-import { deleteAccessToken, saveAccessToken } from '@/shared/api/session';
+import { deleteSession, getRefreshToken, saveSession } from '@/shared/api/session';
+import { toSessionModel } from '@/shared/api/sessionModel';
 import { HOME_PATH, LOGIN_PATH } from '@/shared/lib/routes';
 
-import { toSellerFormStateModel, toSellerSessionModel } from '../model/sellerModel';
+import { toSellerFormStateModel } from '../model/sellerModel';
 import type { SellerFormStateModel } from '../model/sellerModel';
-import { createSeller, postSellerLogin } from './sellerApi';
+import { createSeller, postSellerLogin, postSellerLogout } from './sellerApi';
 
 const EMAIL_FIELD_NAME = 'email';
 const PASSWORD_FIELD_NAME = 'password';
@@ -41,15 +42,21 @@ export async function signUpSeller(
 }
 
 export async function logoutSeller() {
-  await deleteAccessToken();
+  const refreshToken = await getRefreshToken();
+
+  try {
+    if (refreshToken) {
+      await postSellerLogout(refreshToken);
+    }
+  } finally {
+    await deleteSession();
+  }
 
   redirect(LOGIN_PATH);
 }
 
 async function startSellerSession(formData: FormData) {
-  const session = toSellerSessionModel(await postSellerLogin(readCredentials(formData)));
-
-  await saveAccessToken(session.accessToken, session.expiresAt);
+  await saveSession(toSessionModel(await postSellerLogin(readCredentials(formData))));
 }
 
 function readCredentials(formData: FormData) {
