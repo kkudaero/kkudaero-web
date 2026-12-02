@@ -11,6 +11,7 @@ const DEFAULT_ERROR_MESSAGE = '요청을 처리하지 못했어요. 잠시 후 �
 const ERROR_MESSAGES: Record<string, string> = {
   SELLER_EMAIL_DUPLICATED: '이미 가입한 이메일이에요.',
   SELLER_LOGIN_FAILED: '이메일 또는 비밀번호가 올바르지 않아요.',
+  SELLER_LOGIN_LOCKED: '로그인에 여러 번 실패했어요. 잠시 뒤 다시 시도해 주세요.',
   INVALID_REQUEST: '입력한 내용을 다시 확인해 주세요.',
 };
 
