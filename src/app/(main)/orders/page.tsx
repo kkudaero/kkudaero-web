@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { OrdersList } from '@/features/orders/components/OrdersList';
 import { FEATURES } from '@/shared/lib/features';
 import { PageHeader } from '@/shared/ui/PageHeader';
 
@@ -10,5 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function OrdersPage() {
-  return <PageHeader title={FEATURE.title} description={FEATURE.description} />;
+  return (
+    <OrdersList header={<PageHeader title={FEATURE.title} description={FEATURE.description} />} />
+  );
 }

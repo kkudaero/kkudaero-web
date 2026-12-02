@@ -1,4 +1,4 @@
-import { HOME_PATH } from './routes';
+import { HOME_PATH, ORDERS_PATH } from './routes';
 
 export const SERVICE_NAME = '꾸대로';
 export const SERVICE_DESCRIPTION =
@@ -30,7 +30,7 @@ export const FEATURES = {
     iconPath: '/icons/book.svg',
   },
   orders: {
-    path: '/orders',
+    path: ORDERS_PATH,
     title: '주문 추적',
     description: '주문부터 발주, 배대지, 송장까지 한눈에 정리해요',
     iconPath: '/icons/package.svg',

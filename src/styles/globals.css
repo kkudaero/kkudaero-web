@@ -21,6 +21,8 @@
   --color-warning-weak: #fff4db;
   --color-danger: #dc2626;
   --color-danger-weak: #fdecec;
+  --color-info: #2563eb;
+  --color-info-weak: #eaf1ff;
 }
 
 body {
