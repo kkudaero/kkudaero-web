@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { ManualGuide } from '@/features/manual/components/ManualGuide';
 import { FEATURES } from '@/shared/lib/features';
 import { PageHeader } from '@/shared/ui/PageHeader';
 
@@ -10,5 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default function ManualPage() {
-  return <PageHeader title={FEATURE.title} description={FEATURE.description} />;
+  return (
+    <>
+      <PageHeader title={FEATURE.title} description={FEATURE.description} />
+      <ManualGuide />
+    </>
+  );
 }
