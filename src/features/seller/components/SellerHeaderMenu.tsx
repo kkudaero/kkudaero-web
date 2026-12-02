@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { ApiError, UNAUTHORIZED_STATUS } from '@/shared/api/apiError';
 import { getAccessToken } from '@/shared/api/session';
-import { LOGIN_PATH } from '@/shared/lib/routes';
+import { LOGIN_PATH, WITHDRAWAL_PATH } from '@/shared/lib/routes';
 
 import { logoutSeller } from '../api/sellerActions';
 import { fetchSellerMe } from '../api/sellerApi';
@@ -34,9 +34,14 @@ export async function SellerHeaderMenu() {
   return (
     <form action={logoutSeller} className="flex min-w-0 flex-col items-start gap-1 text-[13px]">
       <span className="max-w-full truncate text-content-secondary">{result.seller.email}</span>
-      <button type="submit" className="font-bold text-content-primary">
-        로그아웃
-      </button>
+      <div className="flex items-center gap-3">
+        <button type="submit" className="font-bold text-content-primary">
+          로그아웃
+        </button>
+        <Link href={WITHDRAWAL_PATH} className="text-content-tertiary">
+          회원 탈퇴
+        </Link>
+      </div>
     </form>
   );
 }
