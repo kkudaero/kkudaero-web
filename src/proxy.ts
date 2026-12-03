@@ -6,40 +6,91 @@ import {
   REFRESH_TOKEN_COOKIE_NAME,
   toSessionCookieModels,
 } from '@/shared/api/sessionModel';
+import type { SessionModel } from '@/shared/api/sessionModel';
 import { refreshSession } from '@/shared/api/sessionRefresh';
+import {
+  NEXT_PATH_PARAM_NAME,
+  isGuestOnlyPath,
+  isPublicPath,
+  toLoginPath,
+  toSafeNextPath,
+} from '@/shared/lib/routes';
+
+type SessionCheck =
+  | { status: 'loggedIn'; refreshedSession: SessionModel | null }
+  | { status: 'loggedOut'; hasInvalidRefreshToken: boolean }
+  | { status: 'unknown' };
+
+const API_PATH_PREFIX = '/api/';
 
 export async function proxy(request: NextRequest) {
-  const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
+  const sessionCheck = await checkSession(request);
 
-  if (!refreshToken || request.cookies.has(ACCESS_TOKEN_COOKIE_NAME)) {
-    return NextResponse.next();
+  if (sessionCheck.status === 'loggedIn' && sessionCheck.refreshedSession) {
+    const sessionCookies = toSessionCookieModels(sessionCheck.refreshedSession);
+
+    sessionCookies.forEach((cookie) => request.cookies.set(cookie.name, cookie.value));
+
+    const response = createResponse(request, sessionCheck);
+
+    sessionCookies.forEach((cookie) => response.cookies.set(cookie));
+
+    return response;
   }
 
-  const result = await refreshSession(refreshToken);
-
-  if (result.status === 'failed') {
-    return NextResponse.next();
-  }
-
-  if (result.status === 'invalid') {
+  if (sessionCheck.status === 'loggedOut' && sessionCheck.hasInvalidRefreshToken) {
     request.cookies.delete(REFRESH_TOKEN_COOKIE_NAME);
 
-    const response = NextResponse.next({ request });
+    const response = createResponse(request, sessionCheck);
 
     response.cookies.delete(REFRESH_TOKEN_COOKIE_NAME);
 
     return response;
   }
 
-  const sessionCookies = toSessionCookieModels(result.session);
+  return createResponse(request, sessionCheck);
+}
 
-  sessionCookies.forEach((cookie) => request.cookies.set(cookie.name, cookie.value));
+async function checkSession(request: NextRequest): Promise<SessionCheck> {
+  if (request.cookies.has(ACCESS_TOKEN_COOKIE_NAME)) {
+    return { status: 'loggedIn', refreshedSession: null };
+  }
 
-  const response = NextResponse.next({ request });
+  const refreshToken = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 
-  sessionCookies.forEach((cookie) => response.cookies.set(cookie));
+  if (!refreshToken) {
+    return { status: 'loggedOut', hasInvalidRefreshToken: false };
+  }
 
-  return response;
+  const result = await refreshSession(refreshToken);
+
+  if (result.status === 'refreshed') {
+    return { status: 'loggedIn', refreshedSession: result.session };
+  }
+
+  return result.status === 'invalid'
+    ? { status: 'loggedOut', hasInvalidRefreshToken: true }
+    : { status: 'unknown' };
+}
+
+function createResponse(request: NextRequest, sessionCheck: SessionCheck) {
+  const { pathname, search, searchParams } = request.nextUrl;
+
+  if (pathname.startsWith(API_PATH_PREFIX)) {
+    return NextResponse.next({ request });
+  }
+
+  if (sessionCheck.status === 'loggedOut' && !isPublicPath(pathname)) {
+    return NextResponse.redirect(new URL(toLoginPath(`${pathname}${search}`), request.url));
+  }
+
+  if (sessionCheck.status === 'loggedIn' && isGuestOnlyPath(pathname)) {
+    return NextResponse.redirect(
+      new URL(toSafeNextPath(searchParams.get(NEXT_PATH_PARAM_NAME)), request.url),
+    );
+  }
+
+  return NextResponse.next({ request });
 }
 
 export const config = {
