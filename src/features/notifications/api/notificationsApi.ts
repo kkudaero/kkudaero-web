@@ -30,3 +30,13 @@ export async function updateNotification(notificationID: number, isRead: boolean
 
   return data.data;
 }
+
+export async function postNotificationsReadAll() {
+  const { data, error, response } = await apiClient.POST('/api/v1/notifications/read-all');
+
+  if (!data) {
+    throw toApiError(response.status, error);
+  }
+
+  return data.data;
+}
