@@ -2,14 +2,14 @@
 
 import { redirect } from 'next/navigation';
 
-import { ApiError } from '@/shared/api/apiError';
+import { ApiError, UNAUTHORIZED_STATUS } from '@/shared/api/apiError';
 import { deleteSession, getRefreshToken, saveSession } from '@/shared/api/session';
 import { toSessionModel } from '@/shared/api/sessionModel';
-import { HOME_PATH, LOGIN_PATH } from '@/shared/lib/routes';
+import { HOME_PATH, LOGIN_PATH, WITHDRAWAL_COMPLETE_PATH } from '@/shared/lib/routes';
 
-import { toSellerFormStateModel } from '../model/sellerModel';
-import type { SellerFormStateModel } from '../model/sellerModel';
-import { createSeller, postSellerLogin, postSellerLogout } from './sellerApi';
+import { toSellerFormStateModel, toSellerWithdrawalFormStateModel } from '../model/sellerModel';
+import type { SellerFormStateModel, SellerWithdrawalFormStateModel } from '../model/sellerModel';
+import { createSeller, postSellerLogin, postSellerLogout, postSellerWithdrawal } from './sellerApi';
 
 const EMAIL_FIELD_NAME = 'email';
 const PASSWORD_FIELD_NAME = 'password';
@@ -53,6 +53,24 @@ export async function logoutSeller() {
   }
 
   redirect(LOGIN_PATH);
+}
+
+export async function withdrawSeller(
+  _previousState: SellerWithdrawalFormStateModel,
+  formData: FormData,
+): Promise<SellerWithdrawalFormStateModel> {
+  try {
+    await postSellerWithdrawal(readText(formData, PASSWORD_FIELD_NAME));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === UNAUTHORIZED_STATUS) {
+      redirect(LOGIN_PATH);
+    }
+
+    return toSellerWithdrawalFormStateModel(error instanceof ApiError ? error.code : null);
+  }
+
+  await deleteSession();
+  redirect(WITHDRAWAL_COMPLETE_PATH);
 }
 
 async function startSellerSession(formData: FormData) {
