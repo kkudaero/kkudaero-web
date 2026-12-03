@@ -151,6 +151,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 알림 모두 읽음 표시
+         * @description 내 읽지 않은 알림을 모두 읽음으로 표시하고 표시한 수를 돌려줍니다. 읽지 않은 알림이 없어도 성공하고, 이미 읽은 알림의 읽은 시각은 바뀌지 않습니다.
+         */
+        post: operations["updateAllNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/duty-estimates": {
         parameters: {
             query?: never;
@@ -528,6 +548,22 @@ export interface components {
             email: string;
             /** @description 비밀번호 */
             password: string;
+        };
+        /** @description 공통 응답 */
+        ApiResponseNotificationReadAllResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["NotificationReadAllResponse"];
+        };
+        NotificationReadAllResponse: {
+            /**
+             * Format: int32
+             * @description 이번 요청으로 읽음 처리한 알림 수. 읽지 않은 알림이 없었으면 0
+             */
+            readCount?: number;
         };
         DutyEstimateRequest: {
             /**
@@ -1192,6 +1228,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+        };
+    };
+    updateAllNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseNotificationReadAllResponse"];
                 };
             };
         };

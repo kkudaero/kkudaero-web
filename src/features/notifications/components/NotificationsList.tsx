@@ -9,6 +9,7 @@ import { PageHeader } from '@/shared/ui/PageHeader';
 
 import { useNotificationsList } from '../hooks/useNotificationsList';
 import { useNotificationsRead } from '../hooks/useNotificationsRead';
+import { useNotificationsReadAll } from '../hooks/useNotificationsReadAll';
 import type { NotificationsItemModel } from '../model/notificationsModel';
 
 const TITLE = '알림';
@@ -20,16 +21,27 @@ export function NotificationsList() {
   const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useNotificationsList();
   const read = useNotificationsRead();
+  const readAll = useNotificationsReadAll();
 
   return (
     <>
-      <PageHeader title={TITLE} description={toDescription(data?.unreadCount)} />
+      <div className="flex items-end justify-between gap-3">
+        <PageHeader title={TITLE} description={toDescription(data?.unreadCount)} />
+        <button
+          type="button"
+          disabled={!data || data.unreadCount === 0 || readAll.isPending}
+          onClick={() => readAll.mutate()}
+          className="shrink-0 text-sm font-medium text-content-secondary disabled:opacity-40 lg:rounded-[10px] lg:border lg:border-line lg:bg-surface lg:px-4 lg:py-2.5 lg:font-bold lg:text-content-primary"
+        >
+          모두 읽음
+        </button>
+      </div>
       <div className="flex flex-col gap-4 lg:max-w-[792px] lg:gap-5">
         {isPending && <NotificationsSkeleton />}
         {isError && (
           <ErrorMessage message="알림을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요." />
         )}
-        {read.isError && (
+        {(read.isError || readAll.isError) && (
           <ErrorMessage message="읽음으로 표시하지 못했어요. 잠시 뒤 다시 시도해 주세요." />
         )}
         {data && data.groups.length === 0 && (
