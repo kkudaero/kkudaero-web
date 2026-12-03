@@ -5,7 +5,12 @@ import { redirect } from 'next/navigation';
 import { ApiError, UNAUTHORIZED_STATUS } from '@/shared/api/apiError';
 import { deleteSession, getRefreshToken, saveSession } from '@/shared/api/session';
 import { toSessionModel } from '@/shared/api/sessionModel';
-import { HOME_PATH, LOGIN_PATH, WITHDRAWAL_COMPLETE_PATH } from '@/shared/lib/routes';
+import {
+  LOGIN_PATH,
+  NEXT_PATH_PARAM_NAME,
+  WITHDRAWAL_COMPLETE_PATH,
+  toSafeNextPath,
+} from '@/shared/lib/routes';
 
 import { toSellerFormStateModel, toSellerWithdrawalFormStateModel } from '../model/sellerModel';
 import type { SellerFormStateModel, SellerWithdrawalFormStateModel } from '../model/sellerModel';
@@ -24,7 +29,7 @@ export async function loginSeller(
     return toFailedFormState(formData, error);
   }
 
-  redirect(HOME_PATH);
+  redirect(toSafeNextPath(readText(formData, NEXT_PATH_PARAM_NAME)));
 }
 
 export async function signUpSeller(
@@ -38,7 +43,7 @@ export async function signUpSeller(
     return toFailedFormState(formData, error);
   }
 
-  redirect(HOME_PATH);
+  redirect(toSafeNextPath(readText(formData, NEXT_PATH_PARAM_NAME)));
 }
 
 export async function logoutSeller() {
