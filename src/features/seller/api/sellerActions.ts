@@ -12,9 +12,26 @@ import {
   toSafeNextPath,
 } from '@/shared/lib/routes';
 
-import { toSellerFormStateModel, toSellerWithdrawalFormStateModel } from '../model/sellerModel';
-import type { SellerFormStateModel, SellerWithdrawalFormStateModel } from '../model/sellerModel';
-import { createSeller, postSellerLogin, postSellerLogout, postSellerWithdrawal } from './sellerApi';
+import {
+  CURRENT_PASSWORD_FIELD_NAME,
+  NEW_PASSWORD_FIELD_NAME,
+  toChangedSellerPasswordFormStateModel,
+  toSellerFormStateModel,
+  toSellerPasswordFormStateModel,
+  toSellerWithdrawalFormStateModel,
+} from '../model/sellerModel';
+import type {
+  SellerFormStateModel,
+  SellerPasswordFormStateModel,
+  SellerWithdrawalFormStateModel,
+} from '../model/sellerModel';
+import {
+  createSeller,
+  postSellerLogin,
+  postSellerLogout,
+  postSellerWithdrawal,
+  updateSellerPassword,
+} from './sellerApi';
 
 const EMAIL_FIELD_NAME = 'email';
 const PASSWORD_FIELD_NAME = 'password';
@@ -58,6 +75,28 @@ export async function logoutSeller() {
   }
 
   redirect(LOGIN_PATH);
+}
+
+export async function changeSellerPassword(
+  _previousState: SellerPasswordFormStateModel,
+  formData: FormData,
+): Promise<SellerPasswordFormStateModel> {
+  try {
+    const tokens = await updateSellerPassword({
+      currentPassword: readText(formData, CURRENT_PASSWORD_FIELD_NAME),
+      newPassword: readText(formData, NEW_PASSWORD_FIELD_NAME),
+    });
+
+    await saveSession(toSessionModel(tokens));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === UNAUTHORIZED_STATUS) {
+      redirect(LOGIN_PATH);
+    }
+
+    return toSellerPasswordFormStateModel(error instanceof ApiError ? error.code : null);
+  }
+
+  return toChangedSellerPasswordFormStateModel();
 }
 
 export async function withdrawSeller(

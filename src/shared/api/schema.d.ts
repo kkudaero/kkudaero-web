@@ -58,7 +58,7 @@ export interface paths {
         put?: never;
         /**
          * 토큰 재발급
-         * @description 리프레시 토큰으로 새 액세스 토큰과 새 리프레시 토큰을 받습니다. 쓴 리프레시 토큰은 다시 쓸 수 없고, 이미 쓴 토큰을 다시 보내면 그 셀러의 리프레시 토큰이 모두 무효가 됩니다. 토큰이 없거나 만료됐으면 401을 돌려줍니다. Authorization 헤더 없이 보냅니다.
+         * @description 리프레시 토큰으로 새 액세스 토큰과 새 리프레시 토큰을 받습니다. 쓴 리프레시 토큰은 다시 쓸 수 없고, 이미 쓴 토큰을 다시 보내면 그 셀러의 리프레시 토큰이 모두 무효가 됩니다. 다만 방금 쓴 토큰은 동시에 온 요청으로 보고 새 토큰을 줍니다. 토큰이 없거나 만료됐으면 401을 돌려줍니다. Authorization 헤더 없이 보냅니다.
          */
         post: operations["updateTokens"];
         delete?: never;
@@ -189,6 +189,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 비밀번호 변경
+         * @description 현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 바꾸면 이전 리프레시 토큰이 모두 무효가 되고, 응답으로 받은 새 토큰 한 쌍을 저장해 이어서 씁니다. 다른 기기는 액세스 토큰이 만료되면 다시 로그인해야 합니다. 현재 비밀번호가 틀리면 403, 새 비밀번호가 현재와 같으면 400을 돌려줍니다.
+         */
+        patch: operations["updatePassword"];
         trace?: never;
     };
     "/api/v1/orders/{orderId}/status": {
@@ -671,6 +691,12 @@ export interface components {
              * @description 과세환율을 조회한 시각(UTC). 셀러가 넣은 환율이면 null
              */
             exchangeRateFetchedAt?: string | null;
+        };
+        PasswordChangeRequest: {
+            /** @description 본인 확인용 현재 비밀번호 */
+            currentPassword: string;
+            /** @description 새 비밀번호. 공백 없는 영문·숫자·특수문자 8~64자. 현재 비밀번호와 달라야 합니다. */
+            newPassword: string;
         };
         OrderStatusRequest: {
             /**
@@ -1272,6 +1298,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseDutyEstimateResponse"];
+                };
+            };
+        };
+    };
+    updatePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseTokenResponse"];
                 };
             };
         };

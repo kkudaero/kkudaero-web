@@ -9,6 +9,7 @@ import {
 
 type SignUpRequest = components['schemas']['SignUpRequest'];
 type LoginRequest = components['schemas']['LoginRequest'];
+type PasswordChangeRequest = components['schemas']['PasswordChangeRequest'];
 
 const ORDER_PAGE_SIZE = 100;
 
@@ -52,6 +53,19 @@ export async function postSellerLogout(refreshToken: string) {
 export async function fetchSellerMe() {
   const serverApiClient = await createServerApiClient();
   const { data, error, response } = await serverApiClient.GET('/api/v1/sellers/me');
+
+  if (!data) {
+    throw toApiError(response.status, error);
+  }
+
+  return data.data;
+}
+
+export async function updateSellerPassword(request: PasswordChangeRequest) {
+  const serverApiClient = await createServerApiClient();
+  const { data, error, response } = await serverApiClient.PATCH('/api/v1/sellers/me/password', {
+    body: request,
+  });
 
   if (!data) {
     throw toApiError(response.status, error);
