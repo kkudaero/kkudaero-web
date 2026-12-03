@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useActionState } from 'react';
 
+import { NEXT_PATH_PARAM_NAME } from '@/shared/lib/routes';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 
 import {
@@ -53,6 +55,9 @@ export function SellerAuthForm({
       </div>
       <form action={formAction} className="flex flex-col gap-2.5">
         <h1 className="sr-only lg:hidden">{title}</h1>
+        <Suspense>
+          <NextPathField />
+        </Suspense>
         <label className={LABEL_CLASS_NAME}>
           이메일
           <input
@@ -97,4 +102,10 @@ export function SellerAuthForm({
       </p>
     </>
   );
+}
+
+function NextPathField() {
+  const nextPath = useSearchParams().get(NEXT_PATH_PARAM_NAME);
+
+  return nextPath ? <input type="hidden" name={NEXT_PATH_PARAM_NAME} value={nextPath} /> : null;
 }

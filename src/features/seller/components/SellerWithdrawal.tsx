@@ -2,7 +2,6 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 import { ApiError, UNAUTHORIZED_STATUS } from '@/shared/api/apiError';
-import { getAccessToken } from '@/shared/api/session';
 import { LOGIN_PATH } from '@/shared/lib/routes';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 
@@ -115,10 +114,6 @@ function CustomsWarning({ notice }: CustomsWarningProps) {
 }
 
 async function loadSellerWithdrawalNotice(): Promise<SellerWithdrawalNoticeResult> {
-  if (!(await getAccessToken())) {
-    return { status: 'loggedOut' };
-  }
-
   try {
     return { status: 'loaded', notice: toSellerWithdrawalNoticeModel(await fetchSellerOrders()) };
   } catch (error) {
