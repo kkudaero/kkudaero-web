@@ -8,7 +8,7 @@ import { useChecklistSteps } from '@/features/checklist/hooks/useChecklistSteps'
 import { useManualDetail } from '@/features/manual/hooks/useManualDetail';
 import { FEATURES } from '@/shared/lib/features';
 import { formatDateTime } from '@/shared/lib/formatDateTime';
-import { LOGIN_PATH, ORDER_NEW_PATH, toOrderPath } from '@/shared/lib/routes';
+import { LOGIN_PATH, NOTIFICATIONS_PATH, ORDER_NEW_PATH, toOrderPath } from '@/shared/lib/routes';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 
 import { HOME_ORDER_PAGE_SIZE } from '../api/homeApi';
@@ -212,6 +212,9 @@ function HomeNotificationCard() {
             안 읽음 {data.unreadCount}
           </span>
         )}
+        <Link href={NOTIFICATIONS_PATH} className={`ml-auto ${CARD_LINK_CLASS_NAME}`}>
+          전체 보기
+        </Link>
       </HomeCardHeader>
       {isPending && <HomeSkeleton />}
       {isError && <HomeError error={error} fallbackMessage={NOTIFICATIONS_ERROR_MESSAGE} />}
