@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
 
-import { HOME_PATH } from '@/shared/lib/routes';
+import { ACCOUNT_PATH } from '@/shared/lib/routes';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 
 import { withdrawSeller } from '../api/sellerActions';
@@ -60,7 +60,7 @@ export function SellerWithdrawalForm() {
       >
         {isPending ? '탈퇴하는 중…' : '탈퇴하기'}
       </button>
-      <Link href={HOME_PATH} className={`border border-line bg-surface ${BUTTON_CLASS_NAME}`}>
+      <Link href={ACCOUNT_PATH} className={`border border-line bg-surface ${BUTTON_CLASS_NAME}`}>
         취소
       </Link>
     </form>

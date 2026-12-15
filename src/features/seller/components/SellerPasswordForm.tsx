@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useActionState } from 'react';
 import type { FormEvent } from 'react';
 
-import { HOME_PATH } from '@/shared/lib/routes';
+import { ACCOUNT_PATH } from '@/shared/lib/routes';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 
 import { changeSellerPassword } from '../api/sellerActions';
@@ -92,7 +92,7 @@ export function SellerPasswordForm() {
       >
         {isPending ? '바꾸는 중…' : '비밀번호 바꾸기'}
       </button>
-      <Link href={HOME_PATH} className={`border border-line bg-surface ${BUTTON_CLASS_NAME}`}>
+      <Link href={ACCOUNT_PATH} className={`border border-line bg-surface ${BUTTON_CLASS_NAME}`}>
         취소
       </Link>
     </form>
