@@ -10,6 +10,8 @@ import {
 type SignUpRequest = components['schemas']['SignUpRequest'];
 type LoginRequest = components['schemas']['LoginRequest'];
 type PasswordChangeRequest = components['schemas']['PasswordChangeRequest'];
+type SellerProfileRequest = components['schemas']['SellerProfileRequest'];
+type SellerBusinessRequest = Required<components['schemas']['SellerBusinessRequest']>;
 
 const ORDER_PAGE_SIZE = 100;
 
@@ -59,6 +61,28 @@ export async function fetchSellerMe() {
   }
 
   return data.data;
+}
+
+export async function updateSellerProfile(request: SellerProfileRequest) {
+  const serverApiClient = await createServerApiClient();
+  const { data, error, response } = await serverApiClient.PATCH('/api/v1/sellers/me/profile', {
+    body: request,
+  });
+
+  if (!data) {
+    throw toApiError(response.status, error);
+  }
+}
+
+export async function updateSellerBusiness(request: SellerBusinessRequest) {
+  const serverApiClient = await createServerApiClient();
+  const { data, error, response } = await serverApiClient.PUT('/api/v1/sellers/me/business', {
+    body: request,
+  });
+
+  if (!data) {
+    throw toApiError(response.status, error);
+  }
 }
 
 export async function updateSellerPassword(request: PasswordChangeRequest) {

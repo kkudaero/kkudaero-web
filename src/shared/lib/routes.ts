@@ -4,8 +4,9 @@ export const SIGNUP_PATH = '/signup';
 export const ORDERS_PATH = '/orders';
 export const ORDER_NEW_PATH = `${ORDERS_PATH}/new`;
 export const NOTIFICATIONS_PATH = '/notifications';
-export const PASSWORD_CHANGE_PATH = '/account/password';
-export const WITHDRAWAL_PATH = '/account/withdrawal';
+export const ACCOUNT_PATH = '/account';
+export const PASSWORD_CHANGE_PATH = `${ACCOUNT_PATH}/password`;
+export const WITHDRAWAL_PATH = `${ACCOUNT_PATH}/withdrawal`;
 export const WITHDRAWAL_COMPLETE_PATH = `${WITHDRAWAL_PATH}/complete`;
 export const NEXT_PATH_PARAM_NAME = 'next';
 

@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { ApiError, UNAUTHORIZED_STATUS } from '@/shared/api/apiError';
 import { getAccessToken } from '@/shared/api/session';
-import { LOGIN_PATH, PASSWORD_CHANGE_PATH, WITHDRAWAL_PATH } from '@/shared/lib/routes';
+import { ACCOUNT_PATH, LOGIN_PATH } from '@/shared/lib/routes';
 
 import { logoutSeller } from '../api/sellerActions';
 import { fetchSellerMe } from '../api/sellerApi';
@@ -33,17 +33,16 @@ export async function SellerHeaderMenu() {
 
   return (
     <form action={logoutSeller} className="flex min-w-0 flex-col items-start gap-1 text-[13px]">
-      <span className="max-w-full truncate text-content-secondary">{result.seller.email}</span>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button type="submit" className="font-bold text-content-primary">
+      <span className="max-w-full truncate text-content-secondary">
+        {result.seller.accountLabel}
+      </span>
+      <div className="flex items-center gap-3">
+        <Link href={ACCOUNT_PATH} className="font-bold text-content-primary">
+          계정 설정
+        </Link>
+        <button type="submit" className="text-content-secondary">
           로그아웃
         </button>
-        <Link href={PASSWORD_CHANGE_PATH} className="text-content-secondary">
-          비밀번호 변경
-        </Link>
-        <Link href={WITHDRAWAL_PATH} className="text-content-tertiary">
-          회원 탈퇴
-        </Link>
       </div>
     </form>
   );
