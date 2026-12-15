@@ -1,5 +1,6 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { ApiError, UNAUTHORIZED_STATUS } from '@/shared/api/apiError';
@@ -16,11 +17,13 @@ import {
   CURRENT_PASSWORD_FIELD_NAME,
   NEW_PASSWORD_FIELD_NAME,
   toChangedSellerPasswordFormStateModel,
+  toFailedSellerEditResultModel,
   toSellerFormStateModel,
   toSellerPasswordFormStateModel,
   toSellerWithdrawalFormStateModel,
 } from '../model/sellerModel';
 import type {
+  SellerEditResultModel,
   SellerFormStateModel,
   SellerPasswordFormStateModel,
   SellerWithdrawalFormStateModel,
@@ -30,7 +33,9 @@ import {
   postSellerLogin,
   postSellerLogout,
   postSellerWithdrawal,
+  updateSellerBusiness,
   updateSellerPassword,
+  updateSellerProfile,
 } from './sellerApi';
 
 const EMAIL_FIELD_NAME = 'email';
@@ -77,6 +82,21 @@ export async function logoutSeller() {
   redirect(LOGIN_PATH);
 }
 
+export async function saveSellerProfile(formData: FormData) {
+  return saveSellerEdit(() => updateSellerProfile({ name: readText(formData, 'name') }));
+}
+
+export async function saveSellerBusiness(formData: FormData) {
+  return saveSellerEdit(() =>
+    updateSellerBusiness({
+      businessName: readText(formData, 'businessName'),
+      businessRegistrationNumber: readText(formData, 'businessRegistrationNumber'),
+      mailOrderSalesNumber: readText(formData, 'mailOrderSalesNumber'),
+      ecommerceBusinessCode: readText(formData, 'ecommerceBusinessCode'),
+    }),
+  );
+}
+
 export async function changeSellerPassword(
   _previousState: SellerPasswordFormStateModel,
   formData: FormData,
@@ -115,6 +135,22 @@ export async function withdrawSeller(
 
   await deleteSession();
   redirect(WITHDRAWAL_COMPLETE_PATH);
+}
+
+async function saveSellerEdit(save: () => Promise<void>): Promise<SellerEditResultModel> {
+  try {
+    await save();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === UNAUTHORIZED_STATUS) {
+      redirect(LOGIN_PATH);
+    }
+
+    return toFailedSellerEditResultModel(error instanceof ApiError ? error.code : null);
+  }
+
+  refresh();
+
+  return { errorMessage: null };
 }
 
 async function startSellerSession(formData: FormData) {

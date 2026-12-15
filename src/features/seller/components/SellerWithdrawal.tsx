@@ -21,6 +21,7 @@ const LAYOUT_CLASS_NAME = 'flex flex-col gap-4 lg:flex-row lg:items-start lg:gap
 const NOTICE_COLUMN_CLASS_NAME = 'flex min-w-0 flex-1 flex-col gap-4 lg:gap-5';
 const FORM_COLUMN_CLASS_NAME = 'w-full shrink-0 lg:w-[360px]';
 const DELETED_ITEMS = [
+  '이름과 사업자 정보',
   '주문과 통관 조회 기록',
   '고객 정보 (수취인 이름·연락처·개인통관고유부호)',
   '시작 체크리스트 진행 상황',

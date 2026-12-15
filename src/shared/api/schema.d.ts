@@ -1,4 +1,48 @@
 export interface paths {
+    "/api/v1/sellers/me/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 알림 설정 조회
+         * @description 내 알림 설정을 돌려줍니다. 저장한 적이 없으면 기본값을 돌려줍니다.
+         */
+        get: operations["getNotificationSetting"];
+        /**
+         * 알림 설정 저장
+         * @description 알림 설정 전체를 한꺼번에 바꿉니다. 입항, 통관 완료·반출, 합산과세 주의 알림을 끄면 그 상황의 알림을 만들지 않습니다. 채널, 방해 금지 시간, 체크리스트 마감은 저장만 하고 아직 쓰지 않습니다. 알림톡을 켜고 전화번호를 비우거나, 방해 금지 시작과 종료가 같으면 400을 돌려줍니다.
+         */
+        put: operations["updateNotificationSetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/me/business": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 사업자 정보 수정
+         * @description 상호, 사업자등록번호, 통신판매업 신고번호, 전자상거래업자부호를 한꺼번에 바꿉니다. 비우거나 뺀 항목은 지워집니다. 사업자등록번호는 형식만 확인하고 실제 등록 여부는 확인하지 않습니다.
+         */
+        put: operations["updateBusiness"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}": {
         parameters: {
             query?: never;
@@ -78,7 +122,7 @@ export interface paths {
         put?: never;
         /**
          * 탈퇴
-         * @description 비밀번호를 확인한 뒤 계정과 주문, 알림, 체크리스트 기록을 모두 지웁니다. 되돌릴 수 없고, 이미 받은 토큰은 더 쓸 수 없습니다. 비밀번호가 틀리면 403을 돌려줍니다.
+         * @description 비밀번호를 확인한 뒤 계정과 주문, 알림, 알림 설정, 체크리스트 기록을 모두 지웁니다. 되돌릴 수 없고, 이미 받은 토큰은 더 쓸 수 없습니다. 비밀번호가 틀리면 403을 돌려줍니다. 카카오로 가입한 계정은 비밀번호 없이 탈퇴하고 카카오 연결도 끊습니다.
          */
         post: operations["deleteSeller"];
         delete?: never;
@@ -121,6 +165,26 @@ export interface paths {
          * @description 이메일과 비밀번호가 맞으면 액세스 토큰과 리프레시 토큰을 돌려줍니다. 같은 이메일로 계속 실패하면 한동안 맞는 비밀번호로도 로그인할 수 없고 429를 돌려줍니다.
          */
         post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sellers/login/kakao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 카카오 로그인
+         * @description 카카오 인가 코드로 로그인하고 액세스 토큰과 리프레시 토큰을 돌려줍니다. 처음이면 가입시킵니다. 카카오가 준 이메일로 이미 가입한 계정이 있으면 합치지 않고 409를 돌려줍니다. 인가 코드가 틀렸거나 이미 썼으면 401, 카카오와 통신하지 못하면 503을 돌려줍니다.
+         */
+        post: operations["loginWithKakao"];
         delete?: never;
         options?: never;
         head?: never;
@@ -191,6 +255,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sellers/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 프로필 수정
+         * @description 화면에 보여 줄 이름을 바꿉니다. 비워서 보내면 이름을 지웁니다.
+         */
+        patch: operations["updateProfile"];
+        trace?: never;
+    };
     "/api/v1/sellers/me/password": {
         parameters: {
             query?: never;
@@ -206,7 +290,7 @@ export interface paths {
         head?: never;
         /**
          * 비밀번호 변경
-         * @description 현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 바꾸면 이전 리프레시 토큰이 모두 무효가 되고, 응답으로 받은 새 토큰 한 쌍을 저장해 이어서 씁니다. 다른 기기는 액세스 토큰이 만료되면 다시 로그인해야 합니다. 현재 비밀번호가 틀리면 403, 새 비밀번호가 현재와 같으면 400을 돌려줍니다.
+         * @description 현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 바꾸면 이전 리프레시 토큰이 모두 무효가 되고, 응답으로 받은 새 토큰 한 쌍을 저장해 이어서 씁니다. 다른 기기는 액세스 토큰이 만료되면 다시 로그인해야 합니다. 현재 비밀번호가 틀리면 403, 새 비밀번호가 현재와 같으면 400을 돌려줍니다. 카카오로 가입한 계정은 비밀번호가 없어 400을 돌려줍니다.
          */
         patch: operations["updatePassword"];
         trace?: never;
@@ -280,7 +364,7 @@ export interface paths {
         };
         /**
          * 내 정보 조회
-         * @description 액세스 토큰의 주인인 셀러 정보를 돌려줍니다.
+         * @description 액세스 토큰의 주인인 셀러의 이메일, 로그인 수단, 이름, 사업자 정보를 돌려줍니다. 입력하지 않은 항목은 null입니다.
          */
         get: operations["getMe"];
         put?: never;
@@ -395,14 +479,153 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description 알림 설정 전체를 한꺼번에 바꿉니다. */
+        NotificationSettingRequest: {
+            /** @description 카카오 알림톡으로 받을지. true면 phoneNumber가 있어야 합니다. */
+            isKakaoEnabled: boolean;
+            /**
+             * @description 알림톡을 받을 휴대전화 번호. 하이픈은 있어도 됩니다. 비우면 지워집니다.
+             * @example 010-0000-0000
+             */
+            phoneNumber?: string | null;
+            /** @description 이메일로 받을지 */
+            isEmailEnabled: boolean;
+            /** @description 통관 보류 알림. 필수 알림이라 true만 보낼 수 있습니다. */
+            isCustomsHeldEnabled: boolean;
+            /** @description 입항 알림 */
+            isArrivalEnabled: boolean;
+            /** @description 통관 완료·반출 알림 */
+            isCustomsReleasedEnabled: boolean;
+            /** @description 합산과세 주의 알림 */
+            isCombinedTaxationEnabled: boolean;
+            /** @description 체크리스트 마감 알림 */
+            isChecklistDeadlineEnabled: boolean;
+            /** @description 방해 금지 시간을 쓸지 */
+            isQuietHoursEnabled: boolean;
+            /**
+             * @description 방해 금지 시작 시각. 한국 시간 HH:mm
+             * @example 22:00
+             */
+            quietHoursStart: string;
+            /**
+             * @description 방해 금지 종료 시각. 한국 시간 HH:mm. 시작보다 이르면 다음 날로 봅니다.
+             * @example 08:00
+             */
+            quietHoursEnd: string;
+        };
+        /** @description 공통 응답 */
+        ApiResponseNotificationSettingResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["NotificationSettingResponse"];
+        };
+        /** @description 저장한 적이 없으면 기본값입니다. 채널과 방해 금지 시간은 저장만 하고 아직 발송에 쓰지 않습니다. */
+        NotificationSettingResponse: {
+            /** @description 카카오 알림톡으로 받을지 */
+            isKakaoEnabled?: boolean;
+            /** @description 알림톡을 받을 휴대전화 번호. 하이픈 없는 숫자 */
+            phoneNumber?: string | null;
+            /** @description 이메일로 받을지 */
+            isEmailEnabled?: boolean;
+            /** @description 통관 보류 알림. 필수 알림이라 항상 true입니다. */
+            isCustomsHeldEnabled?: boolean;
+            /** @description 입항 알림 */
+            isArrivalEnabled?: boolean;
+            /** @description 통관 완료·반출 알림 */
+            isCustomsReleasedEnabled?: boolean;
+            /** @description 합산과세 주의 알림 */
+            isCombinedTaxationEnabled?: boolean;
+            /** @description 체크리스트 마감 알림 */
+            isChecklistDeadlineEnabled?: boolean;
+            /** @description 방해 금지 시간을 쓸지 */
+            isQuietHoursEnabled?: boolean;
+            /**
+             * @description 방해 금지 시작 시각. 한국 시간 HH:mm
+             * @example 22:00
+             */
+            quietHoursStart?: string;
+            /**
+             * @description 방해 금지 종료 시각. 한국 시간 HH:mm
+             * @example 08:00
+             */
+            quietHoursEnd?: string;
+        };
+        /** @description 네 항목을 한꺼번에 바꿉니다. 비우거나 뺀 항목은 지워집니다. */
+        SellerBusinessRequest: {
+            /**
+             * @description 상호
+             * @example 꾸대로상점
+             */
+            businessName?: string | null;
+            /**
+             * @description 사업자등록번호. 숫자 10자리이고 하이픈은 있어도 됩니다.
+             * @example 000-00-00000
+             */
+            businessRegistrationNumber?: string | null;
+            /**
+             * @description 통신판매업 신고번호
+             * @example 2026-서울마포-0000
+             */
+            mailOrderSalesNumber?: string | null;
+            /** @description 관세청 전자상거래업자부호. 발급받지 않았으면 비웁니다. */
+            ecommerceBusinessCode?: string | null;
+        };
+        /** @description 공통 응답 */
+        ApiResponseSellerResponse: {
+            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
+            code?: string;
+            /** @description 결과 설명 */
+            message?: string;
+            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
+            data?: components["schemas"]["SellerResponse"];
+        };
+        /** @description 입력하지 않은 항목은 null입니다. 가리지 않은 원래 값이니 화면에서 가려서 보여 줍니다. */
+        SellerBusinessResponse: {
+            /** @description 상호 */
+            businessName?: string | null;
+            /** @description 사업자등록번호. 하이픈 없는 숫자 10자리 */
+            businessRegistrationNumber?: string | null;
+            /** @description 통신판매업 신고번호 */
+            mailOrderSalesNumber?: string | null;
+            /** @description 관세청 전자상거래업자부호. null이면 아직 발급받지 않은 것입니다. */
+            ecommerceBusinessCode?: string | null;
+        };
+        SellerResponse: {
+            /**
+             * Format: int64
+             * @description 셀러 ID
+             */
+            id?: number;
+            /** @description 이메일. 카카오로 가입했고 카카오가 이메일을 주지 않았으면 null */
+            email?: string | null;
+            /**
+             * @description 가입한 로그인 수단
+             * @enum {string}
+             */
+            loginProvider?: "EMAIL" | "KAKAO";
+            /** @description 화면에 보여 줄 이름. 입력하지 않았으면 null */
+            name?: string | null;
+            /** @description 사업자 정보 */
+            business?: components["schemas"]["SellerBusinessResponse"];
+            /**
+             * Format: date-time
+             * @description 가입 시각(UTC)
+             */
+            createdAt?: string;
+        };
         OrderRequest: {
             /** @description 상품명 */
             productName: string;
             /**
-             * @description 구매처
+             * @description 구매처. 물건을 산 사이트나 앱
              * @example 메루카리
              */
             purchaseSource: string;
+            /** @description 구매처 안에서 물건을 판 해외 판매자의 이름이나 ID. 합산과세 주의 알림이 판매자가 같은 주문을 찾는 데 씁니다. */
+            overseasSellerName?: string | null;
             /**
              * Format: date
              * @description 구매일
@@ -443,6 +666,8 @@ export interface components {
             productName?: string;
             /** @description 구매처 */
             purchaseSource?: string;
+            /** @description 해외 판매자의 이름이나 ID */
+            overseasSellerName?: string | null;
             /**
              * Format: date
              * @description 구매일
@@ -495,29 +720,6 @@ export interface components {
             /** @description 비밀번호. 공백 없는 영문·숫자·특수문자 8~64자 */
             password: string;
         };
-        /** @description 공통 응답 */
-        ApiResponseSellerResponse: {
-            /** @description 결과 코드. 성공이면 SUCCESS, 실패면 오류 코드 */
-            code?: string;
-            /** @description 결과 설명 */
-            message?: string;
-            /** @description 응답 데이터. 실패했거나 돌려줄 값이 없으면 null */
-            data?: components["schemas"]["SellerResponse"];
-        };
-        SellerResponse: {
-            /**
-             * Format: int64
-             * @description 셀러 ID
-             */
-            id?: number;
-            /** @description 이메일 */
-            email?: string;
-            /**
-             * Format: date-time
-             * @description 가입 시각(UTC)
-             */
-            createdAt?: string;
-        };
         RefreshTokenRequest: {
             /** @description 로그인이나 재발급 때 받은 리프레시 토큰 */
             refreshToken: string;
@@ -548,8 +750,8 @@ export interface components {
             refreshTokenExpiresAt?: string;
         };
         WithdrawalRequest: {
-            /** @description 본인 확인용 현재 비밀번호 */
-            password: string;
+            /** @description 본인 확인용 현재 비밀번호. 카카오로 가입한 계정은 보내지 않습니다. */
+            password?: string | null;
         };
         /** @description 공통 응답 */
         ApiResponseVoid: {
@@ -568,6 +770,12 @@ export interface components {
             email: string;
             /** @description 비밀번호 */
             password: string;
+        };
+        KakaoLoginRequest: {
+            /** @description 카카오 로그인 화면이 Redirect URI로 돌려준 인가 코드. 한 번만 쓸 수 있습니다. */
+            code: string;
+            /** @description 인가 코드를 받을 때 쓴 Redirect URI. 카카오에 등록한 값과 같아야 합니다. */
+            redirectUri: string;
         };
         /** @description 공통 응답 */
         ApiResponseNotificationReadAllResponse: {
@@ -597,7 +805,7 @@ export interface components {
              */
             localShippingFeeJpy: number;
             /**
-             * @description 같은 날 같은 수취인 이름으로 따로 구매한 다른 물품가격 합계(엔). 없으면 0
+             * @description 같은 수취인이 같은 날 같은 해외 판매자에게서 따로 구매한 다른 물품가격 합계(엔). 없으면 0
              * @example 0
              */
             sameDayOtherItemPriceJpy: number;
@@ -654,7 +862,7 @@ export interface components {
             listClearanceLimitUsd?: number;
             /** @description 물품가격이 기준 금액 이하라 관부가세가 면제되는지 */
             isListClearance?: boolean;
-            /** @description 이 건은 기준 이하지만 같은 날 구매분과 합치면 기준을 넘는지 */
+            /** @description 이 건은 기준 이하지만 같은 날 같은 해외 판매자에게서 산 구매분과 합치면 기준을 넘는지 */
             isCombinedTaxationRisk?: boolean;
             /** @description 예상 과세가격(원). 면세면 0 */
             taxableAmountKrw?: number;
@@ -692,6 +900,13 @@ export interface components {
              */
             exchangeRateFetchedAt?: string | null;
         };
+        SellerProfileRequest: {
+            /**
+             * @description 화면에 보여 줄 이름. 비우면 지웁니다.
+             * @example 홍길동
+             */
+            name?: string | null;
+        };
         PasswordChangeRequest: {
             /** @description 본인 확인용 현재 비밀번호 */
             currentPassword: string;
@@ -728,7 +943,7 @@ export interface components {
              * @description 알림 종류
              * @enum {string}
              */
-            type?: "CUSTOMS_STATUS_CHANGED";
+            type?: "CUSTOMS_STATUS_CHANGED" | "COMBINED_TAXATION_WARNING";
             /**
              * Format: int64
              * @description 관련 주문 ID
@@ -1017,6 +1232,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getNotificationSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseNotificationSettingResponse"];
+                };
+            };
+        };
+    };
+    updateNotificationSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationSettingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseNotificationSettingResponse"];
+                };
+            };
+        };
+    };
+    updateBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerBusinessRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseSellerResponse"];
+                };
+            };
+        };
+    };
     getOrder: {
         parameters: {
             query?: never;
@@ -1207,6 +1490,30 @@ export interface operations {
             };
         };
     };
+    loginWithKakao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KakaoLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseTokenResponse"];
+                };
+            };
+        };
+    };
     getOrders: {
         parameters: {
             query?: {
@@ -1298,6 +1605,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseDutyEstimateResponse"];
+                };
+            };
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseSellerResponse"];
                 };
             };
         };
