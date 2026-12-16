@@ -4,7 +4,12 @@ import { redirect } from 'next/navigation';
 
 import { ApiError, UNAUTHORIZED_STATUS } from '@/shared/api/apiError';
 import { FEATURES } from '@/shared/lib/features';
-import { LOGIN_PATH, PASSWORD_CHANGE_PATH, WITHDRAWAL_PATH } from '@/shared/lib/routes';
+import {
+  LOGIN_PATH,
+  NOTIFICATION_SETTINGS_PATH,
+  PASSWORD_CHANGE_PATH,
+  WITHDRAWAL_PATH,
+} from '@/shared/lib/routes';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 
 import { logoutSeller } from '../api/sellerActions';
@@ -45,16 +50,9 @@ export async function SellerAccount() {
         )}
       </div>
       <div className={MENU_COLUMN_CLASS_NAME}>
+        <AccountMenuLink href={NOTIFICATION_SETTINGS_PATH} label="알림 설정" />
         {result.status === 'loaded' && result.account.hasPassword && (
-          <Link
-            href={PASSWORD_CHANGE_PATH}
-            className="flex items-center justify-between rounded-[14px] border border-line bg-surface px-[18px] py-4 text-[15px] lg:rounded-2xl lg:px-5 lg:text-sm"
-          >
-            비밀번호 변경
-            <span aria-hidden className="text-base text-content-tertiary">
-              ›
-            </span>
-          </Link>
+          <AccountMenuLink href={PASSWORD_CHANGE_PATH} label="비밀번호 변경" />
         )}
         <form action={logoutSeller}>
           <button
@@ -86,6 +84,25 @@ export function SellerAccountSkeleton() {
         <div className="h-[120px] animate-pulse rounded-2xl bg-subtle" />
       </div>
     </div>
+  );
+}
+
+type AccountMenuLinkProps = {
+  href: string;
+  label: string;
+};
+
+function AccountMenuLink({ href, label }: AccountMenuLinkProps) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between rounded-[14px] border border-line bg-surface px-[18px] py-4 text-[15px] lg:rounded-2xl lg:px-5 lg:text-sm"
+    >
+      {label}
+      <span aria-hidden className="text-base text-content-tertiary">
+        ›
+      </span>
+    </Link>
   );
 }
 
