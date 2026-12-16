@@ -88,8 +88,21 @@ type NotificationsItemProps = {
 function NotificationsItem({ notification, isDisabled, onRead }: NotificationsItemProps) {
   return (
     <li className="flex items-start gap-3 border-b border-line py-4 last:border-b-0 lg:gap-3.5">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-info-weak lg:size-10">
-        <Image src="/icons/truck-info.svg" alt="" width={ICON_SIZE} height={ICON_SIZE} />
+      <span
+        className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] lg:size-10 ${
+          notification.isCombinedTaxation ? 'bg-warning-weak' : 'bg-info-weak'
+        }`}
+      >
+        <Image
+          src={
+            notification.isCombinedTaxation
+              ? '/icons/calculator-warning.svg'
+              : '/icons/truck-info.svg'
+          }
+          alt=""
+          width={ICON_SIZE}
+          height={ICON_SIZE}
+        />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <p

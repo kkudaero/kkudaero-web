@@ -25,7 +25,7 @@ const ALERT_ICON_SIZE = 24;
 const EMPTY_COUNT = '-';
 const ORDERS_ERROR_MESSAGE = '주문 현황을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 const CHECKLIST_ERROR_MESSAGE = '체크리스트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
-const NOTIFICATIONS_ERROR_MESSAGE = '통관 알림을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+const NOTIFICATIONS_ERROR_MESSAGE = '알림을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 const MANUAL_ERROR_MESSAGE = '매뉴얼을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 
 const CARD_CLASS_NAME =
@@ -206,7 +206,7 @@ function HomeNotificationCard() {
 
   return (
     <section className={`${CARD_CLASS_NAME} ${SIDE_COLUMN_CLASS_NAME}`}>
-      <HomeCardHeader title="통관 알림">
+      <HomeCardHeader title="알림">
         {data && data.unreadCount > 0 && (
           <span className="shrink-0 rounded-full bg-danger-weak px-2.5 py-[3px] text-xs font-bold text-danger">
             안 읽음 {data.unreadCount}
