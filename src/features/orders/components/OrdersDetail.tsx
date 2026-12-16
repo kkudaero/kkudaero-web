@@ -151,6 +151,7 @@ function OrderDetail({ order }: OrderDetailProps) {
         <div className="flex flex-col gap-4 lg:w-[360px] lg:shrink-0 lg:gap-6">
           <InfoCard title="주문 정보">
             <InfoRow label="구매처" value={order.purchaseSource} />
+            <InfoRow label="해외 판매자" value={order.overseasSellerName} />
             <InfoRow
               label="구매일"
               value={order.purchaseDate ? formatDate(order.purchaseDate) : null}

@@ -16,6 +16,7 @@ const CUSTOMS_CODE_MASK = '****';
 export const PERSONAL_CUSTOMS_CODE_PATTERN = 'P[0-9]{12}';
 export const PRODUCT_NAME_MAX_LENGTH = 200;
 export const PURCHASE_SOURCE_MAX_LENGTH = 100;
+export const OVERSEAS_SELLER_NAME_MAX_LENGTH = 100;
 export const RECIPIENT_NAME_MAX_LENGTH = 50;
 export const TRACKING_NUMBER_MAX_LENGTH = 100;
 export const MEMO_MAX_LENGTH = 1000;
@@ -23,7 +24,7 @@ export const PRICE_MAX = 999_999_999_999;
 
 export type OrderStatusModel = components['schemas']['OrderStatusRequest']['status'];
 export type OrderStatusToneModel = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
-export type OrderFormModel = OrderRequest;
+export type OrderFormModel = Required<OrderRequest>;
 
 export const ORDER_STATUSES: Record<
   OrderStatusModel,
@@ -64,6 +65,7 @@ export type OrderListModel = {
 };
 
 export type OrderModel = OrderSummaryModel & {
+  overseasSellerName: string | null;
   localShippingFeeJPY: number;
   maskedPersonalCustomsCode: string | null;
   localTrackingNumber: string | null;
@@ -101,6 +103,7 @@ export function toOrderModel(response: OrderResponse | undefined): OrderModel {
 
   return {
     ...summary,
+    overseasSellerName: response.overseasSellerName ?? null,
     localShippingFeeJPY,
     maskedPersonalCustomsCode: response.personalCustomsCode
       ? maskPersonalCustomsCode(response.personalCustomsCode)
@@ -112,14 +115,15 @@ export function toOrderModel(response: OrderResponse | undefined): OrderModel {
     form: {
       productName: summary.productName,
       purchaseSource: summary.purchaseSource,
+      overseasSellerName: response.overseasSellerName ?? null,
       purchaseDate: response.purchaseDate ?? '',
       itemPriceJpy: summary.itemPriceJPY,
       localShippingFeeJpy: localShippingFeeJPY,
-      recipientName: response.recipientName,
-      personalCustomsCode: response.personalCustomsCode,
-      localTrackingNumber: response.localTrackingNumber,
-      internationalTrackingNumber: response.internationalTrackingNumber,
-      memo: response.memo,
+      recipientName: response.recipientName ?? null,
+      personalCustomsCode: response.personalCustomsCode ?? null,
+      localTrackingNumber: response.localTrackingNumber ?? null,
+      internationalTrackingNumber: response.internationalTrackingNumber ?? null,
+      memo: response.memo ?? null,
     },
   };
 }

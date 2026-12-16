@@ -12,6 +12,7 @@ import { useOrdersDetail } from '../hooks/useOrdersDetail';
 import { useOrdersSave } from '../hooks/useOrdersSave';
 import {
   MEMO_MAX_LENGTH,
+  OVERSEAS_SELLER_NAME_MAX_LENGTH,
   PERSONAL_CUSTOMS_CODE_PATTERN,
   PRICE_MAX,
   PRODUCT_NAME_MAX_LENGTH,
@@ -116,7 +117,14 @@ function OrderForm({ orderID, form }: OrderFormProps) {
               className={CONTROL_CLASS_NAME}
             />
           </Field>
-          <div className="hidden flex-1 lg:block" />
+          <TextField
+            label="해외 판매자"
+            name="overseasSellerName"
+            defaultValue={form?.overseasSellerName}
+            maxLength={OVERSEAS_SELLER_NAME_MAX_LENGTH}
+            placeholder="구매처 안의 판매자 이름이나 ID"
+            hint="합산과세 주의 알림이 같은 판매자의 주문을 찾는 데 써요"
+          />
         </div>
         <div className={ROW_CLASS_NAME}>
           <PriceField label="물품 가격" name="itemPriceJpy" defaultValue={form?.itemPriceJpy} />
@@ -302,6 +310,7 @@ function readForm(formData: FormData): OrderFormModel {
   return {
     productName: readText(formData, 'productName') ?? '',
     purchaseSource: readText(formData, 'purchaseSource') ?? '',
+    overseasSellerName: readText(formData, 'overseasSellerName'),
     purchaseDate: readText(formData, 'purchaseDate') ?? '',
     itemPriceJpy: Number(formData.get('itemPriceJpy')),
     localShippingFeeJpy: Number(formData.get('localShippingFeeJpy')),
