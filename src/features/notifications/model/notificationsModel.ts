@@ -2,7 +2,9 @@ import type { components } from '@/shared/api/schema';
 import { countKoreaDaysBetween, formatMonthDay, formatTime } from '@/shared/lib/formatDateTime';
 
 type NotificationListResponse = components['schemas']['NotificationListResponse'];
+type NotificationType = NonNullable<components['schemas']['NotificationResponse']['type']>;
 
+const COMBINED_TAXATION_TYPE: NotificationType = 'COMBINED_TAXATION_WARNING';
 const MINUTE_MS = 60_000;
 const MINUTES_PER_HOUR = 60;
 const YESTERDAY_DAY_COUNT = 1;
@@ -16,6 +18,7 @@ export type NotificationsItemModel = {
   id: number;
   orderID: number | null;
   message: string;
+  isCombinedTaxation: boolean;
   isRead: boolean;
   groupLabel: string;
   timeLabel: string;
@@ -51,6 +54,7 @@ export function toNotificationsPageModel(
               id: notification.id,
               orderID: notification.orderId ?? null,
               message: notification.message ?? '',
+              isCombinedTaxation: notification.type === COMBINED_TAXATION_TYPE,
               isRead: notification.isRead === true,
               ...toTimeLabels(notification.createdAt, now),
             },
