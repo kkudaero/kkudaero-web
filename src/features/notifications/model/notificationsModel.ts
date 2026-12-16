@@ -2,6 +2,8 @@ import type { components } from '@/shared/api/schema';
 import { countKoreaDaysBetween, formatMonthDay, formatTime } from '@/shared/lib/formatDateTime';
 
 type NotificationListResponse = components['schemas']['NotificationListResponse'];
+type NotificationSettingRequest = components['schemas']['NotificationSettingRequest'];
+type NotificationSettingResponse = components['schemas']['NotificationSettingResponse'];
 type NotificationType = NonNullable<components['schemas']['NotificationResponse']['type']>;
 
 const COMBINED_TAXATION_TYPE: NotificationType = 'COMBINED_TAXATION_WARNING';
@@ -13,6 +15,7 @@ const TODAY_LABEL = '오늘';
 const YESTERDAY_LABEL = '어제';
 const THIS_WEEK_LABEL = '이번 주';
 const EARLIER_LABEL = '이전';
+const EMPTY_SETTING_MESSAGE = '알림 설정 응답이 비어 있습니다.';
 
 export type NotificationsItemModel = {
   id: number;
@@ -40,6 +43,11 @@ export type NotificationsListModel = {
   groups: NotificationsGroupModel[];
   unreadCount: number;
 };
+
+export type NotificationsSettingModel = Pick<
+  NotificationSettingRequest,
+  'isArrivalEnabled' | 'isCustomsReleasedEnabled' | 'isCombinedTaxationEnabled'
+>;
 
 export function toNotificationsPageModel(
   response: NotificationListResponse | undefined,
@@ -89,6 +97,41 @@ export function toNotificationsListModel(pages: NotificationsPageModel[]): Notif
     });
 
   return { groups, unreadCount: pages.at(-1)?.unreadCount ?? 0 };
+}
+
+export function toNotificationsSettingModel(
+  response: NotificationSettingResponse | undefined,
+): NotificationsSettingModel {
+  if (!response) {
+    throw new Error(EMPTY_SETTING_MESSAGE);
+  }
+
+  return {
+    isArrivalEnabled: response.isArrivalEnabled === true,
+    isCustomsReleasedEnabled: response.isCustomsReleasedEnabled === true,
+    isCombinedTaxationEnabled: response.isCombinedTaxationEnabled === true,
+  };
+}
+
+export function toNotificationsSettingRequest(
+  response: NotificationSettingResponse | undefined,
+  setting: NotificationsSettingModel,
+): NotificationSettingRequest {
+  if (!response) {
+    throw new Error(EMPTY_SETTING_MESSAGE);
+  }
+
+  return {
+    isKakaoEnabled: response.isKakaoEnabled === true,
+    phoneNumber: response.phoneNumber ?? null,
+    isEmailEnabled: response.isEmailEnabled === true,
+    isCustomsHeldEnabled: true,
+    isChecklistDeadlineEnabled: response.isChecklistDeadlineEnabled === true,
+    isQuietHoursEnabled: response.isQuietHoursEnabled === true,
+    quietHoursStart: response.quietHoursStart ?? '',
+    quietHoursEnd: response.quietHoursEnd ?? '',
+    ...setting,
+  };
 }
 
 function toTimeLabels(createdAt: string | undefined, now: Date) {
