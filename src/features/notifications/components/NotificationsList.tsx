@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { toOrderPath } from '@/shared/lib/routes';
+import { NOTIFICATION_SETTINGS_PATH, toOrderPath } from '@/shared/lib/routes';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { PageHeader } from '@/shared/ui/PageHeader';
 
@@ -15,6 +15,8 @@ import type { NotificationsItemModel } from '../model/notificationsModel';
 const TITLE = '알림';
 const ICON_SIZE = 20;
 const SKELETON_ROW_COUNT = 3;
+const HEADER_ACTION_CLASS_NAME =
+  'text-content-secondary lg:border-line lg:bg-surface lg:text-content-primary text-sm font-medium disabled:opacity-40 lg:rounded-[10px] lg:border lg:px-4 lg:py-2.5 lg:font-bold';
 const ACTION_CLASS_NAME = 'text-brand self-start text-[13px] font-bold disabled:opacity-50';
 
 export function NotificationsList() {
@@ -27,14 +29,19 @@ export function NotificationsList() {
     <>
       <div className="flex items-end justify-between gap-3">
         <PageHeader title={TITLE} description={toDescription(data?.unreadCount)} />
-        <button
-          type="button"
-          disabled={!data || data.unreadCount === 0 || readAll.isPending}
-          onClick={() => readAll.mutate()}
-          className="shrink-0 text-sm font-medium text-content-secondary disabled:opacity-40 lg:rounded-[10px] lg:border lg:border-line lg:bg-surface lg:px-4 lg:py-2.5 lg:font-bold lg:text-content-primary"
-        >
-          모두 읽음
-        </button>
+        <div className="flex shrink-0 gap-3 lg:gap-2">
+          <Link href={NOTIFICATION_SETTINGS_PATH} className={HEADER_ACTION_CLASS_NAME}>
+            알림 설정
+          </Link>
+          <button
+            type="button"
+            disabled={!data || data.unreadCount === 0 || readAll.isPending}
+            onClick={() => readAll.mutate()}
+            className={HEADER_ACTION_CLASS_NAME}
+          >
+            모두 읽음
+          </button>
+        </div>
       </div>
       <div className="flex flex-col gap-4 lg:max-w-[792px] lg:gap-5">
         {isPending && <NotificationsSkeleton />}
